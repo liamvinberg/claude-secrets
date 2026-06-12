@@ -21251,7 +21251,13 @@ var store = new SecretStore();
 var sessionId = process.env.CLAUDE_CODE_SESSION_ID ?? `pid-${process.pid}`;
 var dump = () => store.list().map((r) => ({ name: r.name, source: r.source, length: r.length, value: store.value(r.name) ?? "" }));
 var ipc = startIpcServer(sessionId, dump);
-var mcp = new McpServer({ name: "claude-secrets", version: "0.1.0" });
+var INSTRUCTIONS = [
+  "When a task needs an API key, token, password, or any credential only the user can provide, call request_secret.",
+  "Never ask the user to paste a secret into the chat.",
+  "After request_secret succeeds, use the secret strictly by reference via its environment variable in Bash (e.g. $STRIPE_API_KEY); never print, echo, or log its value.",
+  "Any output containing a tracked value is redacted to [REDACTED:NAME] before you see it."
+].join(" ");
+var mcp = new McpServer({ name: "claude-secrets", version: "0.1.0" }, { instructions: INSTRUCTIONS });
 var text = (t) => ({ content: [{ type: "text", text: t }] });
 var usageText = (name, length, how) => [
   `Secret ${name} ${how} (${length} chars). It is available as $${name} in Bash commands.`,

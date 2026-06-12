@@ -18,6 +18,7 @@ const INHERITED_VALUE = "inherited_value_9876";
 
 let home: string;
 let server: ChildProcessWithoutNullStreams;
+let initResult: any;
 let stderr = "";
 let buffer = "";
 let nextId = 1;
@@ -83,7 +84,7 @@ beforeAll(async () => {
 			newline = buffer.indexOf("\n");
 		}
 	});
-	await request("initialize", {
+	initResult = await request("initialize", {
 		protocolVersion: "2025-06-18",
 		capabilities: { elicitation: {} },
 		clientInfo: { name: "e2e-client", version: "0.0.0" },
@@ -94,6 +95,11 @@ beforeAll(async () => {
 afterAll(() => {
 	if (server && server.exitCode === null) server.kill("SIGKILL");
 	rmSync(home, { recursive: true, force: true });
+});
+
+test("server advertises usage instructions for the system prompt", () => {
+	expect(initResult.instructions).toContain("request_secret");
+	expect(initResult.instructions).toContain("Never ask the user to paste a secret into the chat");
 });
 
 test("captures a secret via elicitation; model sees name and length, never the value", async () => {

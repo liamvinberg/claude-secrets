@@ -21,7 +21,16 @@ const dump = (): WireSecret[] =>
 
 const ipc = startIpcServer(sessionId, dump);
 
-const mcp = new McpServer({ name: "claude-secrets", version: "0.1.0" });
+// Injected into the system prompt of every session (the MCP `instructions`
+// field) — the equivalent of pi-secrets' promptGuidelines.
+const INSTRUCTIONS = [
+	"When a task needs an API key, token, password, or any credential only the user can provide, call request_secret.",
+	"Never ask the user to paste a secret into the chat.",
+	"After request_secret succeeds, use the secret strictly by reference via its environment variable in Bash (e.g. $STRIPE_API_KEY); never print, echo, or log its value.",
+	"Any output containing a tracked value is redacted to [REDACTED:NAME] before you see it.",
+].join(" ");
+
+const mcp = new McpServer({ name: "claude-secrets", version: "0.1.0" }, { instructions: INSTRUCTIONS });
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 

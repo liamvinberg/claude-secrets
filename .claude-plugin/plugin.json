@@ -1,0 +1,6 @@
+{
+	"name": "claude-secrets",
+	"description": "The agent requests secrets via a local dialog; values become env vars for Bash, never enter the model context, and are redacted from tool output.",
+	"version": "0.1.0",
+	"author": { "name": "Liam Vinberg" }
+}

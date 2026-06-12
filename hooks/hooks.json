@@ -1,0 +1,27 @@
+{
+	"hooks": {
+		"SessionStart": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "node",
+						"args": ["${CLAUDE_PLUGIN_ROOT}/dist/session-start.mjs"]
+					}
+				]
+			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "*",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "sh",
+						"args": ["${CLAUDE_PLUGIN_ROOT}/hooks/redact.sh", "${CLAUDE_PLUGIN_ROOT}"]
+					}
+				]
+			}
+		]
+	}
+}

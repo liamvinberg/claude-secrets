@@ -1,0 +1,12 @@
+{
+	"name": "claude-secrets",
+	"description": "Hand secrets to the agent without them entering the model's context window.",
+	"owner": { "name": "Liam Vinberg" },
+	"plugins": [
+		{
+			"name": "claude-secrets",
+			"source": "./",
+			"description": "The agent requests secrets via a local dialog; values become env vars for Bash, never enter the model context, and are redacted from tool output."
+		}
+	]
+}
